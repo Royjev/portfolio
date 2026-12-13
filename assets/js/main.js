@@ -185,6 +185,18 @@
     sph.addEventListener('pointercancel', () => drag = false);
   }
 
+  // Side dot navigation: jump to a section, shows where you are
+  const secs = [['top', 'Home', 'Đầu trang'], ['about', 'About', 'Giới thiệu'], ['experience', 'Experience', 'Kinh nghiệm'], ['projects', 'Projects', 'Dự án'], ['skills', 'Skills', 'Kỹ năng'], ['education', 'Education', 'Học vấn'], ['contact', 'Contact', 'Liên hệ']];
+  const dots = document.createElement('nav'); dots.className = 'dots'; dots.setAttribute('aria-label', 'Sections');
+  dots.innerHTML = secs.map(([id, en, vi]) => `<a href="${id === 'top' ? '#' : '#' + id}" data-id="${id}"><span class="en">${en}</span><span class="vi">${vi}</span><i></i></a>`).join('');
+  document.body.appendChild(dots);
+  const dotLinks = [...dots.querySelectorAll('a')];
+  const mark = id => dotLinks.forEach(a => a.classList.toggle('on', a.dataset.id === id));
+  const targets = secs.map(([id]) => id === 'top' ? document.querySelector('.top') : document.getElementById(id)).filter(Boolean);
+  const dotSpy = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) mark(e.target.id || 'top'); }), { rootMargin: '-45% 0px -50% 0px' });
+  targets.forEach(t => dotSpy.observe(t));
+  mark('top');
+
   // Close the CV dropdown when clicking elsewhere
   const cv = document.querySelector('details.cv');
   document.addEventListener('click', e => { if (cv && cv.open && !cv.contains(e.target)) cv.open = false; });
