@@ -2,7 +2,7 @@
 <html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Phan Thanh Bao – BIM Automation & .NET Developer</title>
 <meta name="description" content="Phan Thanh Bao – C# developer building Revit & AutoCAD add-ins for MEP automation, and ASP.NET Core backends. Based in Da Nang, Vietnam.">
 <meta property="og:title" content="Phan Thanh Bao – BIM Automation & .NET Developer">
@@ -15,6 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Saira:wdth,wght@75..100,500..700&display=swap">
 <link rel="stylesheet" href="assets/css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 
@@ -27,14 +28,17 @@
   <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2Z"/></symbol>
 </svg>
 
+<canvas id="stars" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+<div class="cursor" aria-hidden="true"></div>
 
 <!-- ============ HERO ============ -->
 <div class="top">
   <header class="bar">
     <nav class="wrap" aria-label="Main">
       <a class="logo" href="#">PTB<span>.</span></a>
-      <div class="menu">
+      <div class="menu" id="menu">
         <a href="#about"><span class="en">About</span><span class="vi">Giới thiệu</span></a>
         <a href="#experience"><span class="en">Experience</span><span class="vi">Kinh nghiệm</span></a>
         <a href="#projects"><span class="en">Projects</span><span class="vi">Dự án</span></a>
@@ -42,11 +46,12 @@
         <a href="#contact"><span class="en">Contact</span><span class="vi">Liên hệ</span></a>
       </div>
       <div class="lang" role="group" aria-label="Language"><button data-l="en" aria-pressed="true">EN</button><button data-l="vi" aria-pressed="false">VI</button></div>
+      <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
     </nav>
   </header>
 
   <section class="hero wrap">
-    <div>
+    <div class="stagger">
       <div class="who">
         <img src="assets/img/avatar/avatar.jpg" alt="Phan Thanh Bao" width="96" height="96">
         <div>
@@ -79,7 +84,7 @@
 
     <figure class="view">
       <div class="view-bar"><i></i><i></i><i></i><span>HAWEE_MEP_3D.rvt</span></div>
-      <svg id="model" viewBox="40 -100 520 445" role="img" aria-label="Isometric MEP model: fire fighting, plumbing, HVAC and electrical"></svg>
+      <div id="stage"><canvas aria-label="Interactive 3D MEP model: drag to rotate" role="img"></canvas><div id="labels"></div><div id="tip" hidden></div><svg id="model" hidden viewBox="40 -100 520 445" role="img" aria-label="Isometric MEP model"></svg></div>
       <div class="tools">
         <button data-s="fire" aria-pressed="true" style="--c:#ff5a4f"><i></i><span class="en">Fire</span><span class="vi">PCCC</span></button>
         <button data-s="plumb" aria-pressed="true" style="--c:#3fd095"><i></i><span class="en">Plumbing</span><span class="vi">Cấp thoát nước</span></button>
@@ -87,7 +92,7 @@
         <button data-s="elec" aria-pressed="true" style="--c:#ffc52e"><i></i><span class="en">Electrical</span><span class="vi">Điện</span></button>
         <button class="tag" aria-pressed="false"><span class="en">Auto-tag</span><span class="vi">Gắn tag tự động</span></button>
       </div>
-      <figcaption class="note"><span class="en">Drag to rotate · toggle systems like a Revit view filter.</span><span class="vi">Kéo để xoay · bật/tắt hệ như view filter trong Revit.</span></figcaption>
+      <figcaption class="note"><span class="en">Drag to rotate · hover a system · toggle systems like a Revit view filter.</span><span class="vi">Kéo để xoay · rê vào từng hệ · bật/tắt hệ như view filter trong Revit.</span></figcaption>
     </figure>
   </section>
 
@@ -108,17 +113,70 @@
 <section id="about">
   <p class="label">// 01 — <span class="en">About</span><span class="vi">Giới thiệu</span></p>
   <h2><span class="en">Where <em>code</em> meets <em>construction</em></span><span class="vi">Nơi <em>code</em> gặp <em>xây dựng</em></span></h2>
-  <div class="bento reveal">
-    <figure class="card photo"><img src="assets/img/avatar/portrait.jpg" alt="Portrait of Phan Thanh Bao" width="600" height="750" loading="lazy"></figure>
-    <div class="card bio">
+
+  <div class="about-grid">
+    <figure class="portrait tilt reveal">
+      <div class="p-frame"><img src="assets/img/avatar/portrait.jpg" alt="Portrait of Phan Thanh Bao" width="600" height="750" loading="lazy"></div>
+      <span class="orb o1">C#</span><span class="orb o2">Revit API</span><span class="orb o3">ASP.NET</span><span class="orb o4">AutoCAD</span>
+    </figure>
+    <div class="bio reveal">
       <p class="en">I'm a Software Engineering graduate from FPT University. At Hicas Software I write C# add-ins for Revit and AutoCAD that turn hours of manual MEP drafting into a few clicks: from pipe and fitting processing to complete shop drawing packages generated from Excel.</p>
       <p class="vi">Mình tốt nghiệp ngành Kỹ thuật phần mềm tại Đại học FPT. Tại Hicas Software, mình viết add-in C# cho Revit và AutoCAD, biến hàng giờ vẽ MEP thủ công thành vài cú click: từ xử lý ống, phụ kiện đến sinh trọn bộ shop drawing từ file Excel.</p>
       <p class="en">Before BIM, I built ASP.NET Core backends with SignalR for multi-tenant and real-time products, so I'm comfortable on both sides: desktop automation and web services.</p>
       <p class="vi">Trước đó mình xây dựng backend ASP.NET Core với SignalR cho các sản phẩm multi-tenant, thời gian thực, nên làm tốt cả hai mảng: tự động hoá desktop và dịch vụ web.</p>
+      <p class="en">I like problems where software gives real people real time back: a drafter getting a day back, a restaurant taking orders live. My GitHub has 18 public repositories if you want to see more.</p>
+      <p class="vi">Mình thích những bài toán mà phần mềm trả lại thời gian thật cho người dùng: một kỹ sư triển khai bản vẽ tiết kiệm cả ngày, một nhà hàng nhận đơn trực tiếp. GitHub của mình có 18 repository công khai nếu bạn muốn xem thêm.</p>
+      <div class="facts" data-stagger>
+        <div class="card fact" style="--c:#3fd095"><small><span class="en">Currently</span><span class="vi">Hiện tại</span></small><b>CAD/BIM Developer</b><span>@ Hicas Software</span></div>
+        <div class="card fact" style="--c:#48b4f0"><small><span class="en">Focus</span><span class="vi">Chuyên môn</span></small><b>Revit · AutoCAD</b><span>ASP.NET Core</span></div>
+        <div class="card fact" style="--c:#ffc52e"><small><span class="en">Based in</span><span class="vi">Nơi ở</span></small><b>Đà Nẵng</b><span class="en">Vietnam · GMT+7</span><span class="vi">Việt Nam · GMT+7</span></div>
+        <div class="card fact" style="--c:#a78bfa"><small><span class="en">Education</span><span class="vi">Học vấn</span></small><b>FPT University</b><span>GPA 8.8 / 10</span></div>
+      </div>
     </div>
-    <div class="card fact" style="--c:#3fd095"><small><span class="en">Currently</span><span class="vi">Hiện tại</span></small><b>CAD/BIM Developer</b><span>@ Hicas Software</span></div>
-    <div class="card fact" style="--c:#48b4f0"><small><span class="en">Focus</span><span class="vi">Chuyên môn</span></small><b>Revit · AutoCAD</b><span>ASP.NET Core</span></div>
-    <div class="card fact" style="--c:#ffc52e"><small><span class="en">Based in</span><span class="vi">Nơi ở</span></small><b>Đà Nẵng</b><span class="en">Vietnam · GMT+7</span><span class="vi">Việt Nam · GMT+7</span></div>
+  </div>
+
+  <h3 class="sub"><span class="en">What I do</span><span class="vi">Mình làm gì</span></h3>
+  <div class="do" data-stagger>
+    <article class="card tilt" style="--a:#3fd095">
+      <svg viewBox="0 0 48 48" class="big-ic" aria-hidden="true"><path d="M24 4 6 14v20l18 10 18-10V14L24 4Z"/><path d="M6 14l18 10 18-10M24 24v20"/></svg>
+      <h4><span class="en">BIM / CAD automation</span><span class="vi">Tự động hoá BIM / CAD</span></h4>
+      <p class="en">Revit and AutoCAD add-ins in C# for MEP teams.</p><p class="vi">Add-in Revit và AutoCAD bằng C# cho đội MEP.</p>
+      <ul class="en"><li>Pipe and fitting processing</li><li>Auto dimension, tag and keyplan</li><li>Shop drawing sets from Excel</li></ul>
+      <ul class="vi"><li>Xử lý ống và phụ kiện</li><li>Tự dựng dim, tag và keyplan</li><li>Sinh shop drawing từ Excel</li></ul>
+    </article>
+    <article class="card tilt" style="--a:#48b4f0">
+      <svg viewBox="0 0 48 48" class="big-ic" aria-hidden="true"><rect x="6" y="8" width="36" height="10" rx="2"/><rect x="6" y="30" width="36" height="10" rx="2"/><path d="M12 13h.01M12 35h.01M24 18v12"/></svg>
+      <h4><span class="en">Backend &amp; real-time</span><span class="vi">Backend &amp; thời gian thực</span></h4>
+      <p class="en">ASP.NET Core services that stay fast and maintainable.</p><p class="vi">Dịch vụ ASP.NET Core nhanh và dễ bảo trì.</p>
+      <ul class="en"><li>REST APIs, JWT and role-based access</li><li>SignalR live updates</li><li>SQL Server, EF Core, multi-tenant design</li></ul>
+      <ul class="vi"><li>REST API, JWT và phân quyền theo vai trò</li><li>Cập nhật trực tiếp bằng SignalR</li><li>SQL Server, EF Core, thiết kế multi-tenant</li></ul>
+    </article>
+    <article class="card tilt" style="--a:#ffc52e">
+      <svg viewBox="0 0 48 48" class="big-ic" aria-hidden="true"><circle cx="24" cy="24" r="8"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></svg>
+      <h4><span class="en">Process automation</span><span class="vi">Tự động hoá quy trình</span></h4>
+      <p class="en">Removing repetitive work, with a bit of AI where it helps.</p><p class="vi">Loại bỏ việc lặp lại, thêm AI ở nơi thật sự có ích.</p>
+      <ul class="en"><li>RPA scripts for business processes</li><li>AI-assisted features inside Revit</li><li>JSON data exchange between tools</li></ul>
+      <ul class="vi"><li>Kịch bản RPA cho quy trình nghiệp vụ</li><li>Tính năng hỗ trợ AI ngay trong Revit</li><li>Trao đổi dữ liệu JSON giữa các công cụ</li></ul>
+    </article>
+  </div>
+
+  <h3 class="sub"><span class="en">Journey</span><span class="vi">Hành trình</span></h3>
+  <ol class="journey" data-stagger>
+    <li class="card"><time>10/2022</time><b><span class="en">Started Software Engineering</span><span class="vi">Bắt đầu học Kỹ thuật phần mềm</span></b><span>FPT University</span></li>
+    <li class="card"><time>02/2024</time><b><span class="en">First certificate</span><span class="vi">Chứng chỉ đầu tiên</span></b><span>Web Design for Everybody</span></li>
+    <li class="card"><time>01/2025</time><b><span class="en">RPA Developer</span><span class="vi">Lập trình viên RPA</span></b><span>FPT Software</span></li>
+    <li class="card"><time>09/2025</time><b>AlphaEdu</b><span class="en">Parent communication portal</span><span class="vi">Sổ liên lạc điện tử</span></li>
+    <li class="card"><time>01/2026</time><b>RestX</b><span class="en">Multi-tenant restaurant platform</span><span class="vi">Nền tảng nhà hàng multi-tenant</span></li>
+    <li class="card"><time>03/2026</time><b><span class="en">Joined Hicas Software</span><span class="vi">Gia nhập Hicas Software</span></b><span>CAD/BIM Developer</span></li>
+    <li class="card"><time>05/2026</time><b><span class="en">Finished B.Sc. studies</span><span class="vi">Hoàn thành chương trình đại học</span></b><span>GPA 8.8 / 10</span></li>
+  </ol>
+
+  <h3 class="sub"><span class="en">How I work</span><span class="vi">Cách mình làm việc</span></h3>
+  <div class="how" data-stagger>
+    <div class="card"><span>01</span><h4><span class="en">Automate the repetitive</span><span class="vi">Tự động hoá việc lặp lại</span></h4><p class="en">If a task happens on every project, it deserves a command.</p><p class="vi">Việc nào lặp lại ở mọi dự án thì xứng đáng có một lệnh.</p></div>
+    <div class="card"><span>02</span><h4><span class="en">Both sides of the stack</span><span class="vi">Làm được cả hai mảng</span></h4><p class="en">Desktop add-ins and web backends, so I can follow a problem wherever it leads.</p><p class="vi">Add-in desktop và backend web, nên mình theo bài toán đến cùng.</p></div>
+    <div class="card"><span>03</span><h4><span class="en">Layered and maintainable</span><span class="vi">Phân lớp, dễ bảo trì</span></h4><p class="en">Business logic stays apart from host and database code.</p><p class="vi">Logic nghiệp vụ tách khỏi code giao tiếp host và cơ sở dữ liệu.</p></div>
+    <div class="card"><span>04</span><h4><span class="en">Documented as I go</span><span class="vi">Ghi tài liệu song song</span></h4><p class="en">Clear notes so teammates can pick the work up.</p><p class="vi">Ghi chú rõ ràng để đồng đội tiếp quản được.</p></div>
   </div>
 </section>
 
@@ -148,74 +206,71 @@
 <section id="projects">
   <p class="label">// 03 — <span class="en">Projects</span><span class="vi">Dự án</span></p>
   <h2><span class="en">Selected <em>work</em></span><span class="vi">Dự án <em>tiêu biểu</em></span></h2>
+  <p class="en lead hint">Click any project to open its case study: problem, how it works, features and screenshots.</p>
+  <p class="vi lead hint">Bấm vào một dự án để xem chi tiết: bài toán, cách hoạt động, tính năng và hình ảnh.</p>
 
-  <article class="proj card reveal" style="--a:#3fd095">
-    <div class="shots">
-      <button class="main-shot" data-full="assets/img/projects/hawee-revit-ribbon.jpg"><img src="assets/img/projects/hawee-revit-ribbon.jpg" alt="HAWEE SHOP ribbon in Revit with a 3D view of generated pipes" loading="lazy"></button>
-      <button data-full="assets/img/projects/hawee-revit-plan.jpg"><img src="assets/img/projects/hawee-revit-plan.jpg" alt="Basement floor plan with automatic MEP tags" loading="lazy"></button>
-    </div>
-    <div class="info">
-      <span class="num">01</span>
-      <p class="kicker">BIM · Revit API · 03/2026 – 08/2026</p>
-      <h3>Hawee Shop Revit</h3>
-      <ul class="en"><li>Custom <b>HAWEE SHOP</b> ribbon with 20+ commands for 3D MEP modeling and documentation.</li><li>Fire fighting, plumbing, HVAC and electrical systems.</li><li>Element processing, component extraction and automatic assembly generation.</li><li>Auto dimension &amp; tagging, keyplan generation and an AI assistant inside Revit.</li></ul>
-      <ul class="vi"><li>Ribbon <b>HAWEE SHOP</b> riêng với hơn 20 lệnh dựng mô hình MEP 3D và làm hồ sơ.</li><li>Hỗ trợ PCCC, cấp thoát nước, HVAC và điện.</li><li>Tự động xử lý đối tượng, bóc tách cấu kiện và tạo assembly.</li><li>Tự dựng dim &amp; tag, sinh keyplan và trợ lý AI ngay trong Revit.</li></ul>
-      <p class="chips"><span>C#</span><span>Revit API</span><span>BIM Automation</span><span>MEP</span></p>
-    </div>
-  </article>
+  <div class="filters reveal" role="group" aria-label="Filter projects">
+    <button class="on" data-f="all"><span class="en">All</span><span class="vi">Tất cả</span></button>
+    <button data-f="bim">BIM · CAD</button>
+    <button data-f="web">Web</button>
+  </div>
 
-  <article class="proj card reveal" style="--a:#48b4f0">
-    <div class="shots">
-      <button class="main-shot" data-full="assets/img/projects/hawee-cad-keyplan.jpg"><img src="assets/img/projects/hawee-cad-keyplan.jpg" alt="Generated corridor lighting conduit plan split into five zones" loading="lazy"></button>
-      <button data-full="assets/img/projects/hawee-cad-sheet.jpg"><img src="assets/img/projects/hawee-cad-sheet.jpg" alt="Generated shop drawing sheet for zone 3 with title block and keyplan" loading="lazy"></button>
-    </div>
-    <div class="info">
-      <span class="num">02</span>
-      <p class="kicker">CAD · AutoCAD .NET API · 05/2026 – 08/2026</p>
-      <h3>Hawee Shop CAD</h3>
-      <ul class="en"><li>Generates complete shop drawing sets from structured Excel input.</li><li>Cover sheets, indexes, notes, floor plans, keyplans, schematics and installation details.</li><li>Apartments, corridors and basements.</li><li>Layouts, viewports, layers, scales and title blocks handled automatically.</li></ul>
-      <ul class="vi"><li>Tự sinh trọn bộ shop drawing từ dữ liệu Excel có cấu trúc.</li><li>Trang bìa, mục lục, ghi chú, mặt bằng, keyplan, sơ đồ nguyên lý, chi tiết lắp đặt.</li><li>Áp dụng cho căn hộ, hành lang và tầng hầm.</li><li>Tự quản lý layout, viewport, layer, tỉ lệ và khung tên.</li></ul>
-      <p class="chips"><span>C#</span><span>AutoCAD .NET API</span><span>Excel</span><span>Shop Drawing</span></p>
-    </div>
-  </article>
-
-  <article class="proj card reveal" style="--a:#ff8a4c">
-    <div class="shots three">
-      <button class="main-shot" data-full="assets/img/projects/restx-landing.jpg"><img src="assets/img/projects/restx-landing.jpg" alt="RestX tenant website for a restaurant" loading="lazy"></button>
-      <button data-full="assets/img/projects/restx-admin-menu.jpg"><img src="assets/img/projects/restx-admin-menu.jpg" alt="RestX admin menu management screen" loading="lazy"></button>
-      <button data-full="assets/img/projects/restx-mobile.jpg"><img src="assets/img/projects/restx-mobile.jpg" alt="RestX mobile ordering screen" loading="lazy"></button>
-    </div>
-    <div class="info">
-      <span class="num">03</span>
-      <p class="kicker">Web · SaaS · 01/2026 – 05/2026</p>
-      <h3>RestX <small class="en">restaurant management platform</small><small class="vi">nền tảng quản lý nhà hàng</small></h3>
-      <ul class="en"><li>Multi-tenant platform: each restaurant gets its own site, menu and admin.</li><li>Real-time order processing with SignalR.</li><li>Authentication, payment integration and role-based access.</li><li>Layered architecture with Entity Framework Core.</li></ul>
-      <ul class="vi"><li>Nền tảng multi-tenant: mỗi nhà hàng có website, thực đơn và trang quản trị riêng.</li><li>Xử lý đơn hàng thời gian thực bằng SignalR.</li><li>Xác thực, tích hợp thanh toán và phân quyền theo vai trò.</li><li>Kiến trúc phân lớp với Entity Framework Core.</li></ul>
-      <p class="chips"><span>ASP.NET Core</span><span>ReactJS</span><span>SQL Server</span><span>SignalR</span></p>
-      <p class="links"><a href="https://ngupho.restx.food" target="_blank" rel="noopener">Live demo ↗</a><a href="https://github.com/Royjev/RestX-API-main" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a></p>
-    </div>
-  </article>
-
-  <article class="proj card reveal" style="--a:#a78bfa">
-    <div class="shots one">
-      <button class="main-shot" data-full="assets/img/projects/alphaedu-landing.jpg"><img src="assets/img/projects/alphaedu-landing.jpg" alt="AlphaEdu landing page" loading="lazy"></button>
-    </div>
-    <div class="info">
-      <span class="num">04</span>
-      <p class="kicker">Web · EdTech · 09/2025 – 12/2025</p>
-      <h3>AlphaEdu <small class="en">parent communication portal</small><small class="vi">sổ liên lạc điện tử</small></h3>
-      <ul class="en"><li>Connects parents, teachers and students in one platform.</li><li>REST APIs, JWT authentication and real-time features with SignalR.</li><li>Rule-based AI module for progress analysis and early warnings.</li><li>Layered architecture, Entity Framework Core and role-based access.</li></ul>
-      <ul class="vi"><li>Kết nối phụ huynh, giáo viên và học sinh trên một nền tảng.</li><li>REST API, xác thực JWT và tính năng thời gian thực bằng SignalR.</li><li>Module AI theo luật để phân tích tiến độ và cảnh báo sớm.</li><li>Kiến trúc phân lớp, Entity Framework Core và phân quyền theo vai trò.</li></ul>
-      <p class="chips"><span>ASP.NET Core</span><span>ReactJS</span><span>SQL Server</span><span>SignalR</span></p>
-      <p class="links"><a href="https://alpha-edu-three.vercel.app/" target="_blank" rel="noopener">Live demo ↗</a><a href="https://github.com/Royjev/AlphaEdu-API" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg> GitHub</a></p>
-    </div>
-  </article>
+  <div class="work">
+    <a class="card work-card tilt feat" href="#project=hawee-revit" data-p="hawee-revit" data-k="bim" style="--a:#3fd095">
+      <div class="cover" style="--img:url(assets/img/projects/hawee-revit-ribbon.jpg)"><img src="assets/img/projects/hawee-revit-ribbon.jpg" alt="HAWEE SHOP ribbon in Revit with a 3D view of generated pipes" loading="lazy"></div>
+      <div class="body">
+        <span class="num">01</span>
+        <p class="kicker">BIM · Revit API · 03/2026 – 08/2026</p>
+        <h3>Hawee Shop Revit</h3>
+        <p class="sum en">A custom Revit ribbon with 20+ commands that turn MEP modeling and documentation into a few clicks.</p>
+        <p class="sum vi">Ribbon Revit riêng với hơn 20 lệnh, biến việc dựng mô hình và làm hồ sơ MEP thành vài cú click.</p>
+        <p class="chips"><span>C#</span><span>Revit API</span><span>BIM Automation</span><span>MEP</span></p>
+        <span class="more"><span class="en">View case study</span><span class="vi">Xem chi tiết</span> →</span>
+      </div>
+    </a>
+    <a class="card work-card tilt" href="#project=hawee-cad" data-p="hawee-cad" data-k="bim" style="--a:#48b4f0">
+      <div class="cover" style="--img:url(assets/img/projects/hawee-cad-keyplan.jpg)"><img src="assets/img/projects/hawee-cad-keyplan.jpg" alt="Generated corridor lighting conduit plan split into five zones" loading="lazy"></div>
+      <div class="body">
+        <span class="num">02</span>
+        <p class="kicker">CAD · AutoCAD .NET API · 05/2026 – 08/2026</p>
+        <h3>Hawee Shop CAD</h3>
+        <p class="sum en">Generates a complete shop drawing set in AutoCAD from a structured Excel file.</p>
+        <p class="sum vi">Sinh trọn bộ shop drawing trong AutoCAD từ file Excel có cấu trúc.</p>
+        <p class="chips"><span>C#</span><span>AutoCAD .NET API</span><span>Excel</span></p>
+        <span class="more"><span class="en">View case study</span><span class="vi">Xem chi tiết</span> →</span>
+      </div>
+    </a>
+    <a class="card work-card tilt" href="#project=restx" data-p="restx" data-k="web" style="--a:#ff8a4c">
+      <div class="cover" style="--img:url(assets/img/projects/restx-landing.jpg)"><img src="assets/img/projects/restx-landing.jpg" alt="RestX tenant website for a restaurant" loading="lazy"></div>
+      <div class="body">
+        <span class="num">03</span>
+        <p class="kicker">Web · SaaS · 01/2026 – 05/2026</p>
+        <h3>RestX</h3>
+        <p class="sum en">A multi-tenant platform where every restaurant gets its own site, menu and admin, with real-time orders.</p>
+        <p class="sum vi">Nền tảng multi-tenant: mỗi nhà hàng có website, thực đơn và trang quản trị riêng, nhận đơn thời gian thực.</p>
+        <p class="chips"><span>ASP.NET Core</span><span>ReactJS</span><span>SignalR</span></p>
+        <span class="more"><span class="en">View case study</span><span class="vi">Xem chi tiết</span> →</span>
+      </div>
+    </a>
+    <a class="card work-card tilt" href="#project=alphaedu" data-p="alphaedu" data-k="web" style="--a:#a78bfa">
+      <div class="cover" style="--img:url(assets/img/projects/alphaedu-landing.jpg)"><img src="assets/img/projects/alphaedu-landing.jpg" alt="AlphaEdu landing page" loading="lazy"></div>
+      <div class="body">
+        <span class="num">04</span>
+        <p class="kicker">Web · EdTech · 09/2025 – 12/2025</p>
+        <h3>AlphaEdu</h3>
+        <p class="sum en">A digital contact book connecting parents, teachers and students, with a rule-based AI for early warnings.</p>
+        <p class="sum vi">Sổ liên lạc điện tử kết nối phụ huynh, giáo viên và học sinh, kèm module AI theo luật để cảnh báo sớm.</p>
+        <p class="chips"><span>ASP.NET Core</span><span>ReactJS</span><span>SignalR</span></p>
+        <span class="more"><span class="en">View case study</span><span class="vi">Xem chi tiết</span> →</span>
+      </div>
+    </a>
+  </div>
 
   <h3 class="sub"><span class="en">More on GitHub</span><span class="vi">Thêm trên GitHub</span></h3>
-  <div class="mini reveal">
-    <a class="card" href="https://github.com/Royjev/Ride-Hailing-System" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><b>Ride Booking System</b><span class="en">Ride booking &amp; driver dispatch, real-time with SignalR.</span><span class="vi">Đặt xe &amp; điều phối tài xế, thời gian thực bằng SignalR.</span><small>.NET · SQL Server · SignalR</small></a>
-    <a class="card" href="https://github.com/Royjev/SWP_DocCare" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><b>DocCare</b><span class="en">Doctor appointment &amp; scheduling with notifications.</span><span class="vi">Đặt lịch khám bác sĩ kèm thông báo.</span><small>.NET · SQL Server · SignalR</small></a>
-    <a class="card" href="https://github.com/Royjev" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><b>github.com/Royjev</b><span class="en">18 public repositories →</span><span class="vi">18 repository công khai →</span><small>C# · TypeScript · Python · Java</small></a>
+  <div class="mini" data-stagger>
+    <a class="card tilt" href="https://github.com/Royjev/Ride-Hailing-System" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><b>Ride Booking System</b><span class="en">Ride booking &amp; driver dispatch, real-time with SignalR.</span><span class="vi">Đặt xe &amp; điều phối tài xế, thời gian thực bằng SignalR.</span><small>.NET · SQL Server · SignalR</small></a>
+    <a class="card tilt" href="https://github.com/Royjev/SWP_DocCare" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><b>DocCare</b><span class="en">Doctor appointment &amp; scheduling with notifications.</span><span class="vi">Đặt lịch khám bác sĩ kèm thông báo.</span><small>.NET · SQL Server · SignalR</small></a>
+    <a class="card tilt" href="https://github.com/Royjev" target="_blank" rel="noopener"><svg class="ic"><use href="#i-github"/></svg><b>github.com/Royjev</b><span class="en">18 public repositories →</span><span class="vi">18 repository công khai →</span><small>C# · TypeScript · Python · Java</small></a>
   </div>
 </section>
 
@@ -223,7 +278,8 @@
 <section id="skills">
   <p class="label">// 04 — <span class="en">Skills</span><span class="vi">Kỹ năng</span></p>
   <h2><span class="en">My <em>toolbox</em></span><span class="vi">Bộ <em>công cụ</em></span></h2>
-  <div class="skills reveal">
+  <div class="sphere-wrap reveal"><div id="sphere" aria-hidden="true"></div><p class="note"><span class="en">Drag to spin the skill sphere</span><span class="vi">Kéo để xoay quả cầu kỹ năng</span></p></div>
+  <div class="skills" data-stagger>
     <div class="card wide" style="--c:#3fd095"><h3>BIM / CAD</h3><p><span>Revit API</span><span>AutoCAD .NET API</span><span>MEP</span><span>Shop Drawing</span><span>BIM Automation</span></p></div>
     <div class="card" style="--c:#48b4f0"><h3>Backend</h3><p><span>C#</span><span>ASP.NET Core</span><span>EF Core</span><span>REST APIs</span><span>SignalR</span><span>JWT</span></p></div>
     <div class="card" style="--c:#ffc52e"><h3>Database</h3><p><span>SQL Server</span><span>PostgreSQL</span><span>MySQL</span><span>Firebase</span></p></div>
@@ -276,9 +332,16 @@
 
 <footer class="wrap"><span>© 2026 Phan Thanh Bao · <span class="en">Hand-coded with HTML, CSS &amp; JS</span><span class="vi">Tự code bằng HTML, CSS &amp; JS</span></span><a href="#">↑ <span class="en">Back to top</span><span class="vi">Lên đầu trang</span></a></footer>
 
+<dialog id="case" aria-label="Project case study">
+  <button class="case-close" aria-label="Close">×</button>
+  <div class="case-shell"><div id="case-body"></div>
+    <nav class="case-nav"><button id="case-prev">← <span class="en">Previous</span><span class="vi">Trước</span></button><span id="case-count"></span><button id="case-next"><span class="en">Next</span><span class="vi">Sau</span> →</button></nav>
+  </div>
+</dialog>
 <dialog id="lightbox"><button class="close" aria-label="Close">×</button><img alt=""></dialog>
 
+<script src="assets/js/projects.js"></script>
 <script src="assets/js/main.js"></script>
-<script src="assets/js/mep-model.js"></script>
+<script type="module" src="assets/js/scene.js"></script>
 </body>
 </html>
